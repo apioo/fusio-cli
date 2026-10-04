@@ -63,7 +63,7 @@ class WhoamiCommand extends Command
         }
 
         $output->writeln('');
-        $output->writeln(Yaml::dump($response));
+        $output->writeln(Yaml::dump((array) $response));
         $output->writeln('');
 
         return self::SUCCESS;
