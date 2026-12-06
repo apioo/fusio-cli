@@ -11,6 +11,7 @@ use Fusio\Cli\Service\Client;
 use Fusio\Cli\Service\Deploy;
 use Fusio\Cli\Service\Export;
 use Fusio\Cli\Service\Import;
+use Fusio\Cli\Service\Snapshot;
 use Fusio\Cli\Transport\Http;
 use Fusio\Cli\Transport\TransportInterface;
 use Symfony\Component\Console\Command\Command;
@@ -33,6 +34,8 @@ return static function (ContainerConfigurator $container) {
     $services->set(Deploy::class);
     $services->set(Export::class);
     $services->set(Import::class);
+    $services->set(Snapshot::class);
+    $services->load('Fusio\\Cli\\Service\\Snapshot\\', __DIR__ . '/../src/Service/Snapshot');
 
     $services->set(Config::class);
     $services->alias(ConfigInterface::class, Config::class);

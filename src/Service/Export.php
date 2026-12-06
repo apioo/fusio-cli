@@ -68,7 +68,7 @@ readonly class Export
      * @throws TokenException
      * @throws TransportException
      */
-    private function exportType(string $type, int $index, array &$result): void
+    public function exportType(string $type, int $index, array &$result): void
     {
         $data    = $this->client->getAll($type, $index, Types::COLLECTION_SIZE, null, 'id', 0);
         $count   = $data->totalResults ?? 0;
