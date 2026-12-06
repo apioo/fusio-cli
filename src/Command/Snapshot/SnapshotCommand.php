@@ -45,8 +45,26 @@ class SnapshotCommand extends Command
     {
         $this
             ->setName('snapshot')
-            ->setDescription('Writes all Fusio configurations from the database to config files')
-            ->addArgument('base_path', InputArgument::REQUIRED, 'The base path where the snapshot is written');
+            ->setDescription('Downloads the complete Fusio configuration and writes it to local files, which can be deployed again')
+            ->setHelp(<<<'TEXT'
+Fetches all entities (actions, agents, config, connections, cronjobs, events, operations, plans, rates, roles, schemas
+and scopes) from the Fusio instance you are logged in to and materializes them as YAML/JSON files below the given
+directory. The result is the reverse of the <info>deploy</info> command, so the written files can be used to recreate
+a fully configured Fusio instance:
+
+  <info>%command.full_name% ./out</info>
+  <info>%command.full_name% ./out && fusio deploy ./out/.fusio.yml</info>
+
+The following structure is written to the directory:
+
+  .fusio.yml                    Entry file which includes the files below, used by the deploy command
+  resources/<type>.yaml         Index of all entities of a type, e.g. resources/action.yaml
+  resources/<type>s/<name>.*    One file per entity, e.g. resources/actions/My-Action.yaml
+
+The directory must already exist. Existing files with the same name are overwritten, files of entities which no longer
+exist on the instance are not removed.
+TEXT)
+            ->addArgument('base_path', InputArgument::REQUIRED, 'Existing directory to write the snapshot to, either absolute or relative to the current working directory');
     }
 
     protected function execute(InputInterface $input, OutputInterface $output): int
@@ -68,7 +86,7 @@ class SnapshotCommand extends Command
         }
 
         $output->writeln('');
-        $output->writeln('Snapshot successfully created');
+        $output->writeln('Snapshot successfully written to ' . $basePath);
         $output->writeln('');
 
         return self::SUCCESS;
