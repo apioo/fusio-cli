@@ -18,7 +18,6 @@
  * limitations under the License.
  */
 
-
 namespace Fusio\Cli\Service\Snapshot;
 
 use Fusio\Cli\Service\Import\Types;
@@ -48,6 +47,6 @@ class Config implements SnapshotInterface
         }
 
         // the config is a simple key value map
-        EntityAbstract::writeIndex($basePath, Types::TYPE_CONFIG, $config);
+        Writer::writeIndex($basePath, Types::TYPE_CONFIG, $config);
     }
 }

@@ -18,7 +18,6 @@
  * limitations under the License.
  */
 
-
 namespace Fusio\Cli\Service\Snapshot;
 
 use Fusio\Cli\Service\Import\Types;

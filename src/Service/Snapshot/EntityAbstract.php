@@ -18,15 +18,12 @@
  * limitations under the License.
  */
 
-
 namespace Fusio\Cli\Service\Snapshot;
 
 use Fusio\Cli\Service\SnapshotInterface;
 use Generator;
-use RuntimeException;
 use stdClass;
 use Symfony\Component\Yaml\Tag\TaggedValue;
-use Symfony\Component\Yaml\Yaml;
 
 /**
  * Base class which writes every entity into a separate yaml file and creates an index file which includes all of
@@ -50,15 +47,15 @@ abstract class EntityAbstract implements SnapshotInterface
                 continue;
             }
 
-            $path = $dir . '/' . self::fileName($name) . '.' . $this->getExtension();
-            self::write($basePath, $path, $this->serialize($this->transform($entry)));
+            $path = $dir . '/' . Writer::fileName($name) . '.' . $this->getExtension();
+            Writer::write($basePath, $path, $this->serialize($this->transform($entry)));
 
             $index[$name] = new TaggedValue('include', $path);
 
             yield 'Snapshot ' . $type . ' ' . $name;
         }
 
-        self::writeIndex($basePath, $type, $index);
+        Writer::writeIndex($basePath, $type, $index);
     }
 
     abstract protected function getType(): string;
@@ -81,7 +78,7 @@ abstract class EntityAbstract implements SnapshotInterface
 
     protected function serialize(stdClass $entry): string
     {
-        return self::dump($entry);
+        return Writer::dump($entry);
     }
 
     protected function getName(stdClass $entry): ?string
@@ -89,38 +86,5 @@ abstract class EntityAbstract implements SnapshotInterface
         $name = $entry->name ?? null;
 
         return is_string($name) && $name !== '' ? $name : null;
-    }
-
-    public static function dump(mixed $data): string
-    {
-        return Yaml::dump($data, 20, 2, Yaml::DUMP_OBJECT_AS_MAP | Yaml::DUMP_MULTI_LINE_LITERAL_BLOCK);
-    }
-
-    /**
-     * @param array<string, mixed> $index
-     */
-    public static function writeIndex(string $basePath, string $type, array $index): void
-    {
-        if (count($index) > 0) {
-            self::write($basePath, 'resources/' . $type . '.yaml', self::dump($index));
-        }
-    }
-
-    public static function write(string $basePath, string $path, string $content): void
-    {
-        $file = $basePath . '/' . $path;
-        $dir = dirname($file);
-        if (!is_dir($dir) && !mkdir($dir, 0777, true) && !is_dir($dir)) {
-            throw new RuntimeException('Could not create directory ' . $dir);
-        }
-
-        if (file_put_contents($file, $content) === false) {
-            throw new RuntimeException('Could not write file ' . $file);
-        }
-    }
-
-    public static function fileName(string $name): string
-    {
-        return trim((string) preg_replace('/[^A-Za-z0-9._-]/', '_', $name), '.') ?: '_';
     }
 }

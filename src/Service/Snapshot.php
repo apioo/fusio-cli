@@ -75,7 +75,6 @@ readonly class Snapshot
             yield from $snapshot->snapshot($this->iterateType($type), $basePath);
         }
 
-        // root file which includes the index file of every type
         $root = [];
         foreach (array_keys($this->types) as $type) {
             if (is_file($basePath . '/resources/' . $type . '.yaml')) {
@@ -83,7 +82,7 @@ readonly class Snapshot
             }
         }
 
-        Snapshot\EntityAbstract::write($basePath, '.fusio.yml', Snapshot\EntityAbstract::dump($root));
+        Snapshot\Writer::write($basePath, '.fusio.yml', Snapshot\Writer::dump($root));
 
         yield 'Written .fusio.yml';
     }

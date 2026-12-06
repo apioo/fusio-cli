@@ -18,7 +18,6 @@
  * limitations under the License.
  */
 
-
 namespace Fusio\Cli\Service\Snapshot;
 
 use Fusio\Cli\Service\Import\Types;
@@ -45,15 +44,15 @@ class Schema implements SnapshotInterface
                 continue;
             }
 
-            $path = $dir . '/' . EntityAbstract::fileName($entry->name) . '.json';
+            $path = $dir . '/' . Writer::fileName($entry->name) . '.json';
             $json = json_encode($entry->source ?? new \stdClass(), JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
-            EntityAbstract::write($basePath, $path, $json . "\n");
+            Writer::write($basePath, $path, $json . "\n");
 
             $index[$entry->name] = new TaggedValue('include', $path);
 
             yield 'Snapshot schema ' . $entry->name;
         }
 
-        EntityAbstract::writeIndex($basePath, Types::TYPE_SCHEMA, $index);
+        Writer::writeIndex($basePath, Types::TYPE_SCHEMA, $index);
     }
 }
